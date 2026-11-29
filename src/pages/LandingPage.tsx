@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Rss, Star, ChevronDown } from 'lucide-react';
+import { Rss, Star, ChevronDown, Coffee } from 'lucide-react';
+import { DONATE_URL } from '../lib/links';
 
 // Splash page for signed-out visitors. It leans on the memory of Google Reader (2005 to 2013),
 // using plain words and the classic layout, never Google's logo or brand colors.
@@ -183,9 +184,20 @@ export function LandingPage() {
       <footer className="border-t border-gray-200 dark:border-gray-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-sm text-gray-500 dark:text-gray-400 flex flex-wrap gap-x-6 gap-y-2 justify-between">
           <span>Foogle Reader is an open-source tribute to Google Reader. It is not made by or affiliated with Google.</span>
-          <a href="https://github.com/soupsoup/google-reader-clone" target="_blank" rel="noopener noreferrer" className="hover:underline">
-            Source on GitHub
-          </a>
+          <span className="flex flex-wrap gap-x-6 gap-y-2">
+            <a
+              href={DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline inline-flex items-center gap-1.5"
+            >
+              <Coffee className="h-4 w-4" />
+              Buy me a coffee
+            </a>
+            <a href="https://github.com/soupsoup/google-reader-clone" target="_blank" rel="noopener noreferrer" className="hover:underline">
+              Source on GitHub
+            </a>
+          </span>
         </div>
       </footer>
     </div>
