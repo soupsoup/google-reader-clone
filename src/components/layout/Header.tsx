@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { RefObject } from 'react';
-import { BarChart3, CalendarX2, Search, Settings, LogOut, Keyboard, Columns, Rows, PanelRight, Minus, Plus, Menu } from 'lucide-react';
+import { BarChart3, CalendarX2, Coffee, Search, Settings, LogOut, Keyboard, Columns, Rows, PanelRight, Minus, Plus, Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../lib/AuthContext';
 import { supabase } from '../../lib/supabase';
 import type { Layout } from '../../types';
 import { retentionDays, retentionLabel } from '../../lib/retention';
+import { DONATE_URL } from '../../lib/links';
 import { OldItemsDialog } from './OldItemsDialog';
 
 interface HeaderProps {
@@ -182,6 +183,17 @@ export function Header({
                       Usage stats
                     </Link>
                   )}
+                  <hr className="my-1 border-gray-200" />
+                  <a
+                    href={DONATE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setShowSettings(false)}
+                    className="w-full px-4 py-2 text-left text-[14px] text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                  >
+                    <Coffee className="h-4 w-4" />
+                    Buy me a coffee
+                  </a>
                   <hr className="my-1 border-gray-200" />
                   <button
                     onClick={signOut}
