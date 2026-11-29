@@ -120,6 +120,21 @@ export function LandingPage() {
               </Link>
             </div>
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">No ads, no algorithm, no "For You" tab. Just your subscriptions.</p>
+            {/* Product Hunt's own badge image. It loads because img-src allows
+                https:, unlike their script-based widgets. */}
+            <a
+              href="https://www.producthunt.com/products/foogle-reader?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-foogle-reader"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-block"
+            >
+              <img
+                alt="Foogle Reader - A fast RSS reader with Google Reader's keyboard shortcuts | Product Hunt"
+                width="250"
+                height="54"
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1336085&theme=light&t=1795981600321"
+              />
+            </a>
           </div>
           <ClassicReaderPreview />
         </section>
