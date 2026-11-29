@@ -50,7 +50,7 @@ export function Header({
   return (
     <header className="bg-white border-b border-gray-300 flex-shrink-0">
       {/* Top bar with logo and search */}
-      <div className="h-14 flex items-center px-2 sm:px-4 gap-2 sm:gap-4">
+      <div className="h-14 flex items-center px-2 sm:px-4 gap-2 sm:gap-4 min-w-0">
         {/* Mobile menu button */}
         <button
           onClick={onToggleSidebar}
@@ -73,7 +73,7 @@ export function Header({
         </div>
 
         {/* Search */}
-        <div className="flex-1 max-w-xl flex items-center gap-2">
+        <div className="flex-1 min-w-0 max-w-xl flex items-center gap-2">
           <div className="relative flex-1">
             <input
               ref={searchInputRef}
@@ -81,7 +81,7 @@ export function Header({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search Reader"
-              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-l text-[14px] focus:outline-none focus:border-[#4285f4]"
+              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-l text-base sm:text-[14px] focus:outline-none focus:border-[#4285f4]"
             />
           </div>
           <button className="px-4 py-2 bg-[#4285f4] hover:bg-[#3367d6] text-white rounded-r border border-[#4285f4]">
@@ -90,10 +90,10 @@ export function Header({
         </div>
 
         {/* Right side - user info */}
-        <div className="flex items-center gap-3 ml-auto">
-          <span className="text-[14px] text-gray-700">{user?.email?.split('@')[0]}</span>
+        <div className="flex items-center gap-1 sm:gap-3 ml-auto min-w-0">
+          <span className="hidden sm:inline text-[14px] text-gray-700 truncate max-w-[12ch]">{user?.email?.split('@')[0]}</span>
 
-          <div className="flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1">
             <button
               onClick={() => onFontSizeChange(fontSize - 1)}
               className="p-2 rounded hover:bg-gray-100"
@@ -110,7 +110,7 @@ export function Header({
             </button>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-1">
             <button
               onClick={() => onLayoutChange('modal')}
               className={`p-2 rounded ${layout === 'modal' ? 'bg-gray-200' : 'hover:bg-gray-100'}`}

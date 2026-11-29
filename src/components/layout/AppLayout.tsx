@@ -40,6 +40,22 @@ export function AppLayout() {
   });
 
   // Auto-refresh all feeds on page load
+  // Breakpoint state was decided once at mount, so rotating a phone or
+  // resizing left the desktop layout in place. Track it instead.
+  useEffect(() => {
+    const onResize = () => {
+      const w = window.innerWidth;
+      setSidebarCollapsed(prev => (w < 1024 ? true : prev));
+      setLayout(prev => (w < 768 ? 'modal' : prev));
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
+
   useEffect(() => {
     if (organizedFeeds) {
       refreshAllFeeds().catch(err => {
@@ -154,7 +170,7 @@ export function AppLayout() {
   }, [articles, selectedArticle?.id]);
 
   return (
-    <div className="h-screen flex flex-col bg-white">
+    <div className="h-screen h-[100dvh] flex flex-col bg-white">
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
