@@ -16,7 +16,8 @@ export function retentionLabel(days: number): string {
   return days ? `Older than ${days} days` : 'Keep everything';
 }
 
-// Cutoff as an ISO timestamp, rounded down to the minute so query keys stay stable for a while.
+// Cutoff as an ISO timestamp, rounded down to the minute. This moves with the clock, so compute
+// it where the query runs — never put it in a React Query key.
 export function retentionCutoff(days: number): string | null {
   if (!days) return null;
   const ms = Date.now() - days * 86_400_000;

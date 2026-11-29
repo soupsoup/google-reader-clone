@@ -14,12 +14,17 @@ export function useArticles({ viewType, viewId, searchQuery }: UseArticlesOption
   const { user } = useAuth();
   const queryClient = useQueryClient();
   // Starred items ignore the "remove old items" setting.
-  const cutoff = viewType === 'starred' ? null : retentionCutoff(retentionDays(user));
+  const days = viewType === 'starred' ? 0 : retentionDays(user);
 
   const articlesQuery = useQuery({
-    queryKey: ['articles', user?.id, viewType, viewId, searchQuery, cutoff],
+    // Key on the retention *setting*, never on the cutoff timestamp it derives. The timestamp
+    // moves with the clock, and a changed key means no cached data, which surfaces as an empty
+    // list and tears down whatever story is open.
+    queryKey: ['articles', user?.id, viewType, viewId, searchQuery, days],
     queryFn: async () => {
       if (!user) return [];
+
+      const cutoff = retentionCutoff(days);
 
       let query = supabase
         .from('articles')

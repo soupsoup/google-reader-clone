@@ -35,7 +35,7 @@ export function AppLayout() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { feeds, organizedFeeds, addFeed, isAddingFeed, refreshAllFeeds, isRefreshing } = useFeeds();
-  const { articles, toggleRead, toggleStar, markAllRead, refetch } = useArticles({
+  const { articles, isLoading: isLoadingArticles, toggleRead, toggleStar, markAllRead, refetch } = useArticles({
     viewType: view.type,
     viewId: view.id,
     searchQuery: searchQuery || undefined,
@@ -159,17 +159,22 @@ export function AppLayout() {
 
   // Update selected article when articles change
   useEffect(() => {
-    if (selectedArticle) {
-      const updated = articles.find(a => a.id === selectedArticle.id);
-      if (updated) {
-        setSelectedArticle(updated);
-      } else {
-        // The article is no longer in the list, so close the view
-        setSelectedArticle(null);
-        setShowArticleAsModal(false);
-      }
+    if (!selectedArticle) return;
+
+    const updated = articles.find(a => a.id === selectedArticle.id);
+    if (updated) {
+      setSelectedArticle(updated);
+      return;
     }
-  }, [articles, selectedArticle?.id]);
+
+    // An empty list while the query has nothing cached is a load in progress, not a story that
+    // went away. Closing on it shut the article straight back down on mobile.
+    if (isLoadingArticles) return;
+
+    // The article is no longer in the list, so close the view
+    setSelectedArticle(null);
+    setShowArticleAsModal(false);
+  }, [articles, selectedArticle?.id, isLoadingArticles]);
 
   return (
     <div className="h-screen h-[100dvh] flex flex-col bg-white">
