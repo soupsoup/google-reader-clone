@@ -134,6 +134,16 @@ async function get(url: string) {
 // Accepts a feed URL or a publication's page. For a page, the feed it declares
 // is followed, then the usual paths are tried, which covers newsletters (a lot
 // of beehiiv ones) that serve /feed without advertising it.
+//
+// Only a new subscription resolves this way. A refresh fetches the stored URL
+// exactly (fetchExact), so a feed that answers with a page for a while cannot
+// resolve to a second URL and split off a duplicate feeds row.
+async function fetchExact(url: string) {
+  const res = await get(url);
+  if (!res.ok) throw new Error(`Fetch error: ${res.status}`);
+  return { xml: res.body, finalUrl: res.finalUrl };
+}
+
 async function fetchFeed(url: string) {
   const res = await get(url);
   if (res.ok && looksLikeFeed(res.body, res.contentType)) {
@@ -192,7 +202,7 @@ Deno.serve(async (req) => {
 
     if (!feedUrl) throw new Error("feed_url or feed_id is required");
 
-    const { xml, finalUrl } = await fetchFeed(feedUrl);
+    const { xml, finalUrl } = feed_url ? await fetchFeed(feedUrl) : await fetchExact(feedUrl);
     const parsed = parseRSS(xml, finalUrl);
 
     const { data: feed, error: feedError } = await supabase

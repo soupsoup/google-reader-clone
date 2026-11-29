@@ -7,6 +7,10 @@
 //   - It subscribes the signed-in user, whatever user_id the body names.
 //   - It won't fetch addresses on the server's own network (localhost, private
 //     ranges), so a feed URL can't be used to reach the database stack.
+//   - A new subscription may name a publication's page instead of its feed, and
+//     resolveFeed works out the feed from there. Refreshing never does this: it
+//     fetches the stored URL exactly, so a feed that answers with a page for a
+//     while cannot be resolved to a second URL and split off a duplicate row.
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FOOGLE_JWT_SECRET, HOST, PORT.
 import http from 'node:http';
@@ -109,7 +113,7 @@ async function fetchFeedOnce(start) {
       throw transient(new Error(err?.name === 'TimeoutError' ? 'Feed took too long to answer' : `Couldn't reach the feed: ${err?.message || err}`));
     }
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
-      url = new URL(res.headers.get('location'), url).toString();
+      url = repairFeedUrl(new URL(res.headers.get('location'), url).toString());
       continue;
     }
     if (!res.ok) {
@@ -121,6 +125,69 @@ async function fetchFeedOnce(start) {
     return { xml: text, finalUrl: url };
   }
   throw new Error('Too many redirects');
+}
+
+// ---- finding the feed from a publication's page ----------------------------
+// beehiiv pages advertise rss.hiivinternal.com, which has no public DNS record,
+// and some beehiiv domains redirect /feed there. The same id on rss.beehiiv.com
+// does resolve, so the dead host is swapped out wherever it turns up.
+export function repairFeedUrl(url) {
+  return String(url).replace('://rss.hiivinternal.com/', '://rss.beehiiv.com/');
+}
+
+export function looksLikeFeed(body) {
+  return /<rss[\s>]|<feed[\s>]|<rdf:RDF/i.test(body.slice(0, 4000));
+}
+
+// Feeds a page declares as <link rel="alternate" type="application/rss+xml">.
+export function discoverFeedLinks(html, baseUrl) {
+  const links = [];
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/rel\s*=\s*["']?[^"'>]*alternate/i.test(tag)) continue;
+    if (!/type\s*=\s*["']?application\/(rss|atom)\+xml/i.test(tag)) continue;
+    const href = tag.match(/href\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!href) continue;
+    try {
+      links.push(repairFeedUrl(new URL(href.replace(/&amp;/g, '&'), baseUrl).toString()));
+    } catch {
+      // An href that won't resolve is no reason to fail the whole subscription.
+    }
+  }
+  return links;
+}
+
+const FEED_PATHS = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml'];
+
+// Takes a feed URL or a publication's page and returns a feed. A page is asked
+// what it declares, then the usual paths are tried, which is what it takes for
+// newsletters — many beehiiv ones — that serve /feed without advertising it.
+//
+// Every candidate goes back through fetchFeed, so each one is still checked
+// against private addresses. That matters here: the candidates come from a
+// third party's markup, which must not be able to aim the server at its own
+// network.
+export async function resolveFeed(start, opts = {}) {
+  const first = await fetchFeed(repairFeedUrl(start), opts);
+  if (looksLikeFeed(first.xml)) return first;
+
+  const origin = new URL(first.finalUrl).origin;
+  const candidates = [
+    ...discoverFeedLinks(first.xml, first.finalUrl),
+    ...FEED_PATHS.map((path) => new URL(path, origin).toString()),
+  ];
+
+  for (const candidate of new Set(candidates)) {
+    if (candidate === first.finalUrl) continue;
+    try {
+      const next = await fetchFeed(candidate, opts);
+      if (looksLikeFeed(next.xml)) return next;
+    } catch {
+      // Try the next candidate; the error below covers running out of them.
+    }
+  }
+
+  throw new Error('No RSS or Atom feed found at that address');
 }
 
 // ---- parsing (same as the Edge Function) -----------------------------------
@@ -189,7 +256,9 @@ async function handle(body, claims) {
   }
   if (!feedUrl) throw new Error('feed_url or feed_id is required');
 
-  const { xml, finalUrl } = await fetchFeed(feedUrl);
+  // A refresh fetches the stored URL and nothing else, so it always lands back
+  // on the same feeds row. Only a new subscription may name a page.
+  const { xml, finalUrl } = feed_url ? await resolveFeed(feedUrl) : await fetchFeed(feedUrl);
   const parsed = parseRSS(xml, finalUrl);
   const { data: feed, error: feedError } = await supabase.from('feeds').upsert({
     url: finalUrl,
