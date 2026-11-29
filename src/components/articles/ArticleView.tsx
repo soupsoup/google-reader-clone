@@ -3,19 +3,9 @@ import { format } from 'date-fns';
 import { Star, ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ShareButtons } from './ShareButtons';
 import type { ArticleWithState } from '../../types';
+import { cleanHtmlContent } from '../../lib/sanitizeHtml';
 
 // Reduce paragraph spacing by manipulating the HTML directly
-function cleanHtmlContent(html: string): string {
-  if (!html) return '';
-
-  // Replace closing paragraph tags with a small line break instead of default spacing
-  let cleaned = html.replace(/<\/p>\s*<p>/gi, '<br><br>');
-  cleaned = cleaned.replace(/<p>/gi, '');
-  cleaned = cleaned.replace(/<\/p>/gi, '<br><br>');
-
-  return cleaned;
-}
-
 interface ArticleViewProps {
   article: ArticleWithState | null;
   onToggleStar: () => void;

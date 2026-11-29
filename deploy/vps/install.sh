@@ -27,6 +27,12 @@ systemctl daemon-reload
 systemctl enable "$NAME" >/dev/null 2>&1
 
 # Apps published another way (Tailscale Serve) ship no nginx.conf.
+# The security headers live in their own snippet so every location that sets
+# its own add_header can re-include them (nginx drops inherited headers there).
+if [ -f "$HERE/security-headers.conf" ]; then
+  install -D -m 0644 "$HERE/security-headers.conf" /etc/nginx/snippets/security-headers.conf
+fi
+
 if [ -f "$HERE/nginx.conf" ]; then
   # Copied once: certbot later adds HTTPS to this file, and a re-run must keep it.
   [ -f "/etc/nginx/sites-available/$NAME" ] || cp "$HERE/nginx.conf" "/etc/nginx/sites-available/$NAME"
