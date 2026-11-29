@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import type { ArticleWithState } from '../../types';
 import { originalUrl } from '../../lib/share';
 import { ShareButtons } from './ShareButtons';
+import { cleanHtmlContent } from '../../lib/sanitizeHtml';
 
 interface ArticleContentProps {
   article: ArticleWithState;
@@ -9,17 +10,6 @@ interface ArticleContentProps {
 }
 
 // Reduce paragraph spacing by manipulating the HTML directly
-function cleanHtmlContent(html: string): string {
-  if (!html) return '';
-
-  // Replace closing paragraph tags with a small line break instead of default spacing
-  let cleaned = html.replace(/<\/p>\s*<p>/gi, '<br><br>');
-  cleaned = cleaned.replace(/<p>/gi, '');
-  cleaned = cleaned.replace(/<\/p>/gi, '<br><br>');
-
-  return cleaned;
-}
-
 export function ArticleContent({ article }: ArticleContentProps) {
   const cleanedContent = cleanHtmlContent(article.content || '');
   const href = originalUrl(article.url);
