@@ -4,6 +4,7 @@ import { ArticleList } from '../articles/ArticleList';
 import { ArticleView } from '../articles/ArticleView';
 import { Header } from './Header';
 import { AddFeedModal } from '../feeds/AddFeedModal';
+import { DiscoverModal } from '../feeds/DiscoverModal';
 import { Toast, type ToastProps } from '../common/Toast';
 import { useFeeds } from '../../hooks/useFeeds';
 import { useArticles } from '../../hooks/useArticles';
@@ -18,6 +19,7 @@ export function AppLayout() {
   const [showArticleAsModal, setShowArticleAsModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddFeed, setShowAddFeed] = useState(false);
+  const [showDiscover, setShowDiscover] = useState(false);
   // Default sidebar to collapsed on mobile, open on desktop
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     return typeof window !== 'undefined' && window.innerWidth < 1024; // lg breakpoint
@@ -32,7 +34,7 @@ export function AppLayout() {
   const [toast, setToast] = useState<Omit<ToastProps, 'onClose'> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { organizedFeeds, addFeed, isAddingFeed, refreshAllFeeds, isRefreshing } = useFeeds();
+  const { feeds, organizedFeeds, addFeed, isAddingFeed, refreshAllFeeds, isRefreshing } = useFeeds();
   const { articles, toggleRead, toggleStar, markAllRead, refetch } = useArticles({
     viewType: view.type,
     viewId: view.id,
@@ -190,6 +192,7 @@ export function AppLayout() {
             currentView={view}
             onSelectView={setView}
             onAddFeed={() => setShowAddFeed(true)}
+            onOpenDiscover={() => setShowDiscover(true)}
             onCloseSidebar={() => setSidebarCollapsed(true)}
           />
 
@@ -252,6 +255,18 @@ export function AppLayout() {
         onAddFeed={addFeed}
         isLoading={isAddingFeed}
         folders={organizedFeeds?.folders || []}
+        onOpenDiscover={() => {
+          setShowAddFeed(false);
+          setShowDiscover(true);
+        }}
+      />
+
+      <DiscoverModal
+        isOpen={showDiscover}
+        onClose={() => setShowDiscover(false)}
+        onAddFeed={addFeed}
+        folders={organizedFeeds?.folders || []}
+        subscribedFeeds={feeds}
       />
 
       {toast && (

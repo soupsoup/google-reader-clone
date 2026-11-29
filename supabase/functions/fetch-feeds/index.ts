@@ -88,12 +88,81 @@ function parseRSS(xml: string, feedUrl: string): ParsedFeed {
   throw new Error('Unable to parse feed format');
 }
 
-async function fetchFeed(url: string) {
-  const res = await fetch(url, {
+// beehiiv pages advertise this host, but it has no public DNS record. The same
+// feed id is served by rss.beehiiv.com, so the swap turns a dead link into a
+// working one.
+function repairFeedUrl(url: string): string {
+  return url.replace('://rss.hiivinternal.com/', '://rss.beehiiv.com/');
+}
+
+function looksLikeFeed(body: string, contentType: string): boolean {
+  if (/(rss|atom)\+xml|application\/xml|text\/xml/i.test(contentType)) return true;
+  return /<rss[\s>]|<feed[\s>]|<rdf:RDF/i.test(body.slice(0, 2000));
+}
+
+// Feeds a page declares with <link rel="alternate" type="application/rss+xml">.
+function discoverFeedLinks(html: string, baseUrl: string): string[] {
+  const links: string[] = [];
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/rel\s*=\s*["']?[^"'>]*alternate/i.test(tag)) continue;
+    if (!/type\s*=\s*["']?application\/(rss|atom)\+xml/i.test(tag)) continue;
+    const href = tag.match(/href\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!href) continue;
+    try {
+      links.push(repairFeedUrl(new URL(href.replace(/&amp;/g, '&'), baseUrl).toString()));
+    } catch {
+      // An href we cannot resolve is not worth failing the whole add over.
+    }
+  }
+  return links;
+}
+
+async function get(url: string) {
+  const res = await fetch(repairFeedUrl(url), {
     headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
   });
+  return {
+    ok: res.ok,
+    status: res.status,
+    body: await res.text(),
+    finalUrl: res.url,
+    contentType: res.headers.get('content-type') || '',
+  };
+}
+
+// Accepts a feed URL or a publication's page. For a page, the feed it declares
+// is followed, then the usual paths are tried, which covers newsletters (a lot
+// of beehiiv ones) that serve /feed without advertising it.
+async function fetchFeed(url: string) {
+  const res = await get(url);
+  if (res.ok && looksLikeFeed(res.body, res.contentType)) {
+    return { xml: res.body, finalUrl: res.finalUrl };
+  }
+  if (!res.ok && !res.body) throw new Error(`Fetch error: ${res.status}`);
+
+  const base = res.ok ? res.finalUrl : url;
+  const candidates = [
+    ...(res.ok ? discoverFeedLinks(res.body, base) : []),
+    ...['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml'].map(
+      (path) => new URL(path, new URL(base).origin).toString()
+    ),
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate === res.finalUrl) continue;
+    try {
+      const attempt = await get(candidate);
+      if (attempt.ok && looksLikeFeed(attempt.body, attempt.contentType)) {
+        return { xml: attempt.body, finalUrl: attempt.finalUrl };
+      }
+    } catch {
+      // Try the next candidate.
+    }
+  }
+
   if (!res.ok) throw new Error(`Fetch error: ${res.status}`);
-  return { xml: await res.text(), finalUrl: res.url };
+  throw new Error('No RSS or Atom feed found at that address');
 }
 
 Deno.serve(async (req) => {

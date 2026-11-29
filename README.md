@@ -5,6 +5,8 @@ A modern, open-source RSS feed reader inspired by Google Reader. Built with Reac
 ## Features
 
 - **Feed Management**: Subscribe to RSS/Atom feeds, organize them into folders, and manage your subscriptions
+- **Discover**: Browse a curated catalog of feeds by topic, filter by source (beehiiv, Substack, independent), and subscribe in one click
+- **Newsletters by address**: Paste a Substack or beehiiv newsletter URL — or a bare handle — and Foogle finds its RSS feed
 - **Article Reading**: Clean, distraction-free reading experience with full article content
 - **Smart Organization**:
   - View all articles from all feeds
