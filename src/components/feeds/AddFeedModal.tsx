@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Loader2, Rss, FileUp } from 'lucide-react';
+import { X, Loader2, Rss, FileUp, Compass } from 'lucide-react';
 import type { FolderWithFeeds } from '../../types';
 
 interface AddFeedModalProps {
@@ -8,6 +8,7 @@ interface AddFeedModalProps {
   onAddFeed: (params: { url: string; folderId?: string }) => Promise<unknown>;
   isLoading: boolean;
   folders: FolderWithFeeds[];
+  onOpenDiscover: () => void;
 }
 
 export function AddFeedModal({
@@ -16,6 +17,7 @@ export function AddFeedModal({
   onAddFeed,
   isLoading,
   folders,
+  onOpenDiscover,
 }: AddFeedModalProps) {
   const [url, setUrl] = useState('');
   const [folderId, setFolderId] = useState<string>('');
@@ -150,7 +152,15 @@ export function AddFeedModal({
                   autoFocus
                 />
                 <p className="mt-1 text-[11px] text-gray-500">
-                  Enter an RSS or Atom feed URL
+                  Enter an RSS or Atom feed URL, or{' '}
+                  <button
+                    type="button"
+                    onClick={onOpenDiscover}
+                    className="text-[#15c] hover:underline inline-flex items-center gap-1"
+                  >
+                    <Compass className="h-3 w-3" />
+                    browse popular feeds and newsletters
+                  </button>
                 </p>
               </div>
 

@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  Compass,
   Star,
   Trash2,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ interface SidebarProps {
   currentView: ViewState;
   onSelectView: (view: ViewState) => void;
   onAddFeed: () => void;
+  onOpenDiscover: () => void;
   onCloseSidebar?: () => void;
 }
 
@@ -28,6 +30,7 @@ export function Sidebar({
   currentView,
   onSelectView,
   onAddFeed,
+  onOpenDiscover,
   onCloseSidebar,
 }: SidebarProps) {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
@@ -120,12 +123,26 @@ export function Sidebar({
       <aside className="fixed lg:static inset-y-0 left-0 w-56 border-r border-gray-300 bg-white flex-shrink-0 overflow-y-auto z-50">
         <nav className="py-3">
         {/* Subscribe button */}
-        <div className="px-3 mb-4">
+        <div className="px-3 mb-2">
           <button
             onClick={onAddFeed}
             className="w-full py-2 px-4 bg-[#dd4b39] hover:bg-[#c23321] text-white text-[14px] font-bold rounded shadow-sm"
           >
             SUBSCRIBE
+          </button>
+        </div>
+
+        {/* Discover */}
+        <div className="px-3 mb-4">
+          <button
+            onClick={() => {
+              onOpenDiscover();
+              if (onCloseSidebar && window.innerWidth < 1024) onCloseSidebar();
+            }}
+            className="w-full py-1.5 px-4 flex items-center justify-center gap-1.5 text-[13px] text-[#15c] border border-gray-300 rounded hover:bg-[#f1f1f1]"
+          >
+            <Compass className="h-4 w-4" />
+            Discover feeds
           </button>
         </div>
 
