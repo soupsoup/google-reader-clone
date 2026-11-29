@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import type { ViewState, FolderWithFeeds, FeedWithUnread } from '../../types';
 import { useFeeds } from '../../hooks/useFeeds';
+import { UnsubscribeDialog } from '../feeds/UnsubscribeDialog';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -34,6 +35,7 @@ export function Sidebar({
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [contextMenu, setContextMenu] = useState<{ feedId: string; x: number; y: number } | null>(null);
+  const [pendingUnsubscribe, setPendingUnsubscribe] = useState<{ id: string; title: string } | null>(null);
   const { createFolder, removeFeed, moveFeedToFolder } = useFeeds();
 
   const toggleFolder = (folderId: string) => {
@@ -82,6 +84,24 @@ export function Sidebar({
     // Only close sidebar on mobile/tablet (below lg breakpoint)
     if (onCloseSidebar && window.innerWidth < 1024) {
       onCloseSidebar();
+    }
+  };
+
+  const feedTitle = (feedId: string) => {
+    const feeds = [
+      ...(organizedFeeds?.folders.flatMap(f => f.feeds) || []),
+      ...(organizedFeeds?.unfolderedFeeds || []),
+    ];
+    const feed = feeds.find(f => f.id === feedId);
+    return feed?.custom_title || feed?.title || 'This feed';
+  };
+
+  const confirmUnsubscribe = async () => {
+    if (!pendingUnsubscribe) return;
+    await removeFeed(pendingUnsubscribe.id);
+    // Don't leave the reader on a feed they no longer subscribe to.
+    if (currentView.type === 'feed' && currentView.id === pendingUnsubscribe.id) {
+      onSelectView({ type: 'all', title: 'All items' });
     }
   };
 
@@ -214,7 +234,12 @@ export function Sidebar({
                           setContextMenu({ feedId: feed.id, x: e.clientX, y: e.clientY });
                         }}
                         onDragStart={handleDragStart}
-                        onDelete={() => removeFeed(feed.id)}
+                        onUnsubscribe={() =>
+                          setPendingUnsubscribe({
+                            id: feed.id,
+                            title: feed.custom_title || feed.title,
+                          })
+                        }
                       />
                     ))}
                   </div>
@@ -244,7 +269,12 @@ export function Sidebar({
                     setContextMenu({ feedId: feed.id, x: e.clientX, y: e.clientY });
                   }}
                   onDragStart={handleDragStart}
-                  onDelete={() => removeFeed(feed.id)}
+                  onUnsubscribe={() =>
+                    setPendingUnsubscribe({
+                      id: feed.id,
+                      title: feed.custom_title || feed.title,
+                    })
+                  }
                 />
               ))}
             </div>
@@ -298,7 +328,10 @@ export function Sidebar({
           >
             <button
               onClick={() => {
-                removeFeed(contextMenu.feedId);
+                setPendingUnsubscribe({
+                  id: contextMenu.feedId,
+                  title: feedTitle(contextMenu.feedId),
+                });
                 setContextMenu(null);
               }}
               className="w-full px-4 py-2 text-left text-[14px] text-red-600 hover:bg-gray-100 flex items-center gap-2"
@@ -310,6 +343,14 @@ export function Sidebar({
         </>
       )}
       </aside>
+
+      {pendingUnsubscribe && (
+        <UnsubscribeDialog
+          feedTitle={pendingUnsubscribe.title}
+          onConfirm={confirmUnsubscribe}
+          onClose={() => setPendingUnsubscribe(null)}
+        />
+      )}
     </>
   );
 }
@@ -320,13 +361,15 @@ interface FeedItemProps {
   onSelect: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
   onDragStart: (e: React.DragEvent, feedId: string) => void;
-  onDelete: () => void;
+  onUnsubscribe: () => void;
 }
 
-function FeedItem({ feed, isActive, onSelect, onContextMenu, onDragStart, onDelete }: FeedItemProps) {
+function FeedItem({ feed, isActive, onSelect, onContextMenu, onDragStart, onUnsubscribe }: FeedItemProps) {
+  const title = feed.custom_title || feed.title;
+
   return (
     <div
-      className={`w-full flex items-center gap-2 px-3 py-1 text-left text-[14px] group ${
+      className={`w-full flex items-center gap-2 px-3 py-1.5 lg:py-1 text-left text-[14px] group ${
         isActive
           ? 'bg-[#fcf1de]'
           : 'hover:bg-[#f1f1f1]'
@@ -345,21 +388,23 @@ function FeedItem({ feed, isActive, onSelect, onContextMenu, onDragStart, onDele
           <div className="h-4 w-4 bg-[#77a] rounded-sm flex-shrink-0" />
         )}
         <span className="text-[#15c] flex-1 truncate">
-          {feed.custom_title || feed.title}
+          {title}
         </span>
         {feed.unread_count > 0 && (
           <span className="text-gray-600">({feed.unread_count})</span>
         )}
       </button>
+      {/* Always visible: touch devices have no hover, so a hover-only control is unreachable. */}
       <button
         onClick={(e) => {
           e.stopPropagation();
-          onDelete();
+          onUnsubscribe();
         }}
-        className="flex-shrink-0 p-1 opacity-0 group-hover:opacity-100 lg:opacity-100 hover:bg-red-100 rounded transition-opacity"
+        className="flex-shrink-0 p-2 lg:p-1 -my-1 lg:my-0 hover:bg-red-100 active:bg-red-100 rounded"
         title="Unsubscribe"
+        aria-label={`Unsubscribe from ${title}`}
       >
-        <Trash2 className="h-3.5 w-3.5 text-gray-400 hover:text-red-600" />
+        <Trash2 className="h-4 w-4 lg:h-3.5 lg:w-3.5 text-gray-400 hover:text-red-600" />
       </button>
     </div>
   );
