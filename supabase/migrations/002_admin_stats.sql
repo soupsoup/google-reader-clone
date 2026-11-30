@@ -80,9 +80,9 @@ BEGIN
     'top_feeds', COALESCE((
       SELECT jsonb_agg(t ORDER BY t.subscribers DESC, t.title)
       FROM (
-        SELECT fh.title, fh.url, fh.host, COUNT(*) AS subscribers
+        SELECT fh.title, fh.url, fh.site_url, fh.host, COUNT(*) AS subscribers
         FROM subs s JOIN feed_host fh ON fh.id = s.feed_id
-        GROUP BY fh.id, fh.title, fh.url, fh.host
+        GROUP BY fh.id, fh.title, fh.url, fh.site_url, fh.host
         ORDER BY COUNT(*) DESC, fh.title
         LIMIT 25
       ) t
@@ -101,10 +101,10 @@ BEGIN
     'most_read_feeds_30d', COALESCE((
       SELECT jsonb_agg(t ORDER BY t.reads DESC, t.title)
       FROM (
-        SELECT fh.title, fh.host, COUNT(*) AS reads, COUNT(DISTINCT r.user_id) AS readers
+        SELECT fh.title, fh.site_url, fh.host, COUNT(*) AS reads, COUNT(DISTINCT r.user_id) AS readers
         FROM reads r JOIN articles a ON a.id = r.article_id JOIN feed_host fh ON fh.id = a.feed_id
         WHERE r.read_at >= NOW() - INTERVAL '30 days'
-        GROUP BY fh.id, fh.title, fh.host
+        GROUP BY fh.id, fh.title, fh.site_url, fh.host
         ORDER BY COUNT(*) DESC, fh.title
         LIMIT 15
       ) t
@@ -112,9 +112,9 @@ BEGIN
     'recently_added_feeds', COALESCE((
       SELECT jsonb_agg(t ORDER BY t.first_added DESC)
       FROM (
-        SELECT fh.title, fh.host, MIN(s.created_at) AS first_added, COUNT(*) AS subscribers
+        SELECT fh.title, fh.site_url, fh.host, MIN(s.created_at) AS first_added, COUNT(*) AS subscribers
         FROM subs s JOIN feed_host fh ON fh.id = s.feed_id
-        GROUP BY fh.id, fh.title, fh.host
+        GROUP BY fh.id, fh.title, fh.site_url, fh.host
         ORDER BY MIN(s.created_at) DESC
         LIMIT 10
       ) t

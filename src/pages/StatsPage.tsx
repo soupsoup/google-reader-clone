@@ -17,10 +17,11 @@ interface Stats {
     total: number; distinct_feeds: number; new_7d: number; avg_per_account: number | null;
     median_per_account: number | null; max_per_account: number; folders: number; accounts_using_folders: number;
   };
-  top_feeds: { title: string; url: string; host: string | null; subscribers: number }[];
+  // site_url arrives once 002_admin_stats.sql has been reapplied; until then links fall back to the host.
+  top_feeds: { title: string; url: string; site_url?: string | null; host: string | null; subscribers: number }[];
   top_sites: { host: string; subscribers: number; feeds: number }[];
-  most_read_feeds_30d: { title: string; host: string | null; reads: number; readers: number }[];
-  recently_added_feeds: { title: string; host: string | null; first_added: string; subscribers: number }[];
+  most_read_feeds_30d: { title: string; site_url?: string | null; host: string | null; reads: number; readers: number }[];
+  recently_added_feeds: { title: string; site_url?: string | null; host: string | null; first_added: string; subscribers: number }[];
   reading: {
     read_7d: number; read_30d: number; starred_total: number; starred_30d: number;
     reads_by_day: { day: string; count: number }[];
@@ -30,6 +31,36 @@ interface Stats {
 
 const fmt = (n: number | null | undefined) => (n ?? 0).toLocaleString('en-US');
 const shortDate = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+// site_url comes from the feed itself, so only http(s) addresses become links.
+function siteHref(siteUrl: string | null | undefined, host: string | null | undefined): string | null {
+  for (const candidate of [siteUrl, host ? `https://${host}` : null]) {
+    if (!candidate) continue;
+    try {
+      const u = new URL(candidate);
+      if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+    } catch { /* not a usable address; try the next one */ }
+  }
+  return null;
+}
+
+function SiteLink({ href, children }: { href: string | null; children: React.ReactNode }) {
+  if (!href) return <>{children}</>;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-[#15c] hover:underline" title={href}>
+      {children}
+    </a>
+  );
+}
+
+function feedCell(f: { title: string; site_url?: string | null; host: string | null }, showHost: boolean) {
+  return (
+    <>
+      <SiteLink href={siteHref(f.site_url, f.host)}>{f.title}</SiteLink>
+      {showHost && f.host && <span className="text-gray-500"> · {f.host}</span>}
+    </>
+  );
+}
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -69,7 +100,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   if (!rows.length) return <p className="text-[14px] text-gray-500">Nothing yet.</p>;
   return (
     <table className="w-full text-[14px]">
@@ -157,16 +188,16 @@ export function StatsPage() {
 
             <div className="grid md:grid-cols-2 gap-6">
               <Section title="Most subscribed feeds">
-                <Table head={['Feed', 'Subscribers']} rows={data.top_feeds.map((f) => [f.host ? `${f.title} · ${f.host}` : f.title, fmt(f.subscribers)])} />
+                <Table head={['Feed', 'Subscribers']} rows={data.top_feeds.map((f) => [feedCell(f, true), fmt(f.subscribers)])} />
               </Section>
               <Section title="Most subscribed sites">
-                <Table head={['Site', 'Subscribers', 'Feeds']} rows={data.top_sites.map((s) => [s.host, fmt(s.subscribers), fmt(s.feeds)])} />
+                <Table head={['Site', 'Subscribers', 'Feeds']} rows={data.top_sites.map((s) => [<SiteLink href={siteHref(null, s.host)}>{s.host}</SiteLink>, fmt(s.subscribers), fmt(s.feeds)])} />
               </Section>
               <Section title="Most read feeds (30 days)">
-                <Table head={['Feed', 'Reads', 'Readers']} rows={data.most_read_feeds_30d.map((f) => [f.title, fmt(f.reads), fmt(f.readers)])} />
+                <Table head={['Feed', 'Reads', 'Readers']} rows={data.most_read_feeds_30d.map((f) => [feedCell(f, false), fmt(f.reads), fmt(f.readers)])} />
               </Section>
               <Section title="Newest feeds added">
-                <Table head={['Feed', 'First added', 'Subscribers']} rows={data.recently_added_feeds.map((f) => [f.host ? `${f.title} · ${f.host}` : f.title, shortDate(f.first_added), fmt(f.subscribers)])} />
+                <Table head={['Feed', 'First added', 'Subscribers']} rows={data.recently_added_feeds.map((f) => [feedCell(f, true), shortDate(f.first_added), fmt(f.subscribers)])} />
               </Section>
             </div>
 
