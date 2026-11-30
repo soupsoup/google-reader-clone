@@ -142,6 +142,7 @@ export function StatsPage() {
             <ArrowLeft className="h-4 w-4" /> Back to Reader
           </Link>
           <h1 className="text-xl font-normal text-gray-900">Usage stats</h1>
+          <Link to="/accounts" className="text-[14px] text-[#15c] hover:underline">Accounts</Link>
           <button
             type="button"
             onClick={() => refetch()}
