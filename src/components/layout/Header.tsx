@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { RefObject } from 'react';
-import { BarChart3, CalendarX2, Coffee, Search, Settings, LogOut, Keyboard, Columns, Rows, PanelRight, Minus, Plus, Menu } from 'lucide-react';
+import { BarChart3, Users, CalendarX2, Coffee, Search, Settings, LogOut, Keyboard, Columns, Rows, PanelRight, Minus, Plus, Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../lib/AuthContext';
@@ -181,6 +181,16 @@ export function Header({
                     >
                       <BarChart3 className="h-4 w-4" />
                       Usage stats
+                    </Link>
+                  )}
+                  {isAdmin && (
+                    <Link
+                      to="/accounts"
+                      onClick={() => setShowSettings(false)}
+                      className="w-full px-4 py-2 text-left text-[14px] text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                    >
+                      <Users className="h-4 w-4" />
+                      Accounts
                     </Link>
                   )}
                   <hr className="my-1 border-gray-200" />

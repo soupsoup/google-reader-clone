@@ -5,6 +5,7 @@ import { AuthPage } from './pages/AuthPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { LandingPage } from './pages/LandingPage';
 import { StatsPage } from './pages/StatsPage';
+import { AccountsPage } from './pages/AccountsPage';
 import { AppLayout } from './components/layout/AppLayout';
 import { useEffect } from 'react';
 
@@ -90,6 +91,7 @@ function App() {
           <Routes>
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/stats" element={<RequireUser><StatsPage /></RequireUser>} />
+            <Route path="/accounts" element={<RequireUser><AccountsPage /></RequireUser>} />
             <Route
               path="/auth"
               element={

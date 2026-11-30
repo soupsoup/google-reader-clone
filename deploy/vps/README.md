@@ -107,6 +107,14 @@ bash /var/www/foogle/deploy/vps/database/enable-stats.sh you@example.com
 
 Then "Usage stats" appears in the gear menu for that account only.
 
+`/accounts` ("Accounts" in the same menu) lists every account: email, sign-up date,
+last sign-in, last read, and how many feeds and folders it has. It never shows what
+anyone subscribes to or reads. It needs `public.admin_list_users()`:
+
+```sh
+sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d foogle -f /var/www/foogle/supabase/migrations/004_admin_users.sql && systemctl reload foogle-postgrest
+```
+
 ## Day to day
 
 - Logs: `journalctl -u foogle` (feed fetcher), `journalctl -u foogle-auth`.
