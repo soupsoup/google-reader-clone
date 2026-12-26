@@ -15,7 +15,7 @@ const SAMPLE = [
 
 const REMEMBER = [
   ['j / k', 'Next item, previous item. Muscle memory included.'],
-  ['All items (1000+)', 'The unread count that taunted you every Monday morning. Still here.'],
+  ['All items', 'Your subscribed feeds, collected in one place and sorted newest first.'],
   ['Mark all as read', 'The most satisfying button on the internet, back where it belongs.'],
   ['Starred items', 'Press s to save a story for later, the way you always did.'],
   ['Folders', 'Tech, News, Friends, "Read eventually". Organize feeds however you like.'],
@@ -45,7 +45,7 @@ function ClassicReaderPreview() {
         <div className="hidden sm:block w-44 flex-shrink-0 whitespace-nowrap border-r border-[#ebebeb] bg-white py-2">
           <div className={`mx-3 mb-3 inline-block px-3 py-1 text-[12px] font-bold text-[#222] ${btn}`}>Add a subscription</div>
           <div className="px-3 py-1">Home</div>
-          <div className="px-3 py-1 font-bold bg-[#e0ecff]">All items (1000+)</div>
+          <div className="px-3 py-1 font-bold bg-[#e0ecff]">All items</div>
           <div className="px-3 py-1">Starred items</div>
           <div className="px-3 pt-3 pb-1 text-[11px] font-bold text-[#777] flex items-center gap-1"><ChevronDown className="h-3 w-3" />Subscriptions</div>
           <div className="pl-6 pr-3 py-0.5 font-bold">Tech (312)</div>
@@ -107,9 +107,9 @@ export function LandingPage() {
             <p className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">For everyone who never got over July 1, 2013</p>
             <h1 className="mt-3 text-4xl sm:text-5xl font-bold leading-tight">You still miss Google Reader. So do we.</h1>
             <p className="mt-5 text-lg text-gray-600 dark:text-gray-300 max-w-xl">
-              Remember starting every morning with <em>All items (1000+)</em>, pressing j until it hit zero, and
-              actually seeing everything your favorite sites posted? Foogle Reader brings that back. Same idea, same
-              keys, same quiet list of stories in the order they were published.
+              Remember starting the day with your feeds in one place, moving through recent stories with j and k, and
+              seeing new posts in publication order? Foogle Reader brings that back. Same idea, same
+              keys, same quiet list of stories, newest first.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/auth?mode=signup" className="rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3">
@@ -165,7 +165,7 @@ export function LandingPage() {
             </p>
             <p className="mt-4 text-gray-600 dark:text-gray-300">
               It also does a few things Reader never got around to: dark mode, a layout built for your phone, and search
-              across every story you follow.
+              by story title or text.
             </p>
           </div>
           <div className="rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
@@ -187,7 +187,7 @@ export function LandingPage() {
           <div className="rounded-lg bg-blue-600 text-white px-6 py-8 sm:px-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div>
               <p className="text-xl font-semibold">Thirteen years is long enough to wait.</p>
-              <p className="mt-1 text-blue-100">Create an account, import your old subscriptions.xml or paste in a few feeds, and press j.</p>
+              <p className="mt-1 text-blue-100">Create an account, import your old subscriptions.xml or paste in a few feeds, then browse your latest stories with j.</p>
             </div>
             <Link to="/auth?mode=signup" className="flex-shrink-0 rounded-md bg-white text-blue-700 hover:bg-blue-50 font-medium px-6 py-3 text-center">
               Bring back my reader
